@@ -1,0 +1,43 @@
+@startuml 02-actors-and-use-cases
+title ERP Management - Actors and Use Cases
+left to right direction
+skinparam shadowing false
+actor "Platform Super Admin" as PlatformAdmin
+actor "Sales / Subscription Manager" as Sales
+actor "Implementation Consultant" as Consultant
+actor "Platform Auditor" as Auditor
+actor "Support Operator" as Support
+rectangle "ERP Management" {
+  usecase "Manage Customer and Contract" as Contract
+  usecase "Provision Tenant" as Provision
+  usecase "Manage Plans and Entitlements" as Plans
+  usecase "Activate Modules and Features" as Activation
+  usecase "Track Initial Data Migration" as Migration
+  usecase "Complete Pre-Go-Live Checklist" as Readiness
+  usecase "Record Acceptance and Handover" as Handover
+  usecase "Manage Renewal and Payment Status" as Renewal
+  usecase "Manage Scheduled Jobs" as Jobs
+  usecase "Search Audit Trail" as Audit
+  usecase "Review System Health" as Health
+  usecase "Suspend or Reactivate Service" as Lifecycle
+}
+PlatformAdmin --> Plans
+PlatformAdmin --> Activation
+PlatformAdmin --> Lifecycle
+PlatformAdmin --> Audit
+Sales --> Contract
+Sales --> Plans
+Sales --> Renewal
+Consultant --> Provision
+Consultant --> Migration
+Consultant --> Readiness
+Consultant --> Handover
+Auditor --> Audit
+Support --> Jobs
+Support --> Health
+Contract .> Plans : <<include>>
+Provision .> Activation : <<include>>
+Handover .> Readiness : <<include>>
+Plans .> Activation : <<include>>
+Lifecycle .> Audit : <<include>>
+@enduml

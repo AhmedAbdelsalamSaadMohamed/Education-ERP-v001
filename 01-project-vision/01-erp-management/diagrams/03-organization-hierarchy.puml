@@ -1,0 +1,40 @@
+@startuml 03-organization-hierarchy
+title ERP Management - Customer, Tenant, and Handover Boundary
+top to bottom direction
+skinparam shadowing false
+class "Customer Account" as Customer {
+  customerId
+  legalName
+  commercialStatus
+}
+class Contract {
+  contractId
+  startDate
+  endDate
+}
+class Subscription {
+  subscriptionId
+  status
+  renewalDate
+}
+class "Provisioned Tenant" as Tenant {
+  tenantId
+  legalName
+  lifecycleStatus
+}
+class "Handover Record" as Handover {
+  acceptanceDate
+  goLiveDate
+  acceptedBy
+}
+Customer "1" *-- "0..*" Contract
+Contract "1" *-- "1..*" Subscription
+Subscription "1" -- "1" Tenant : provisions
+Tenant "1" *-- "0..1" Handover
+note right of Tenant
+  School hierarchy and editable settings
+  belong to Organization Management.
+  ERP Management retains only the tenant
+  identity needed for provider control.
+end note
+@enduml

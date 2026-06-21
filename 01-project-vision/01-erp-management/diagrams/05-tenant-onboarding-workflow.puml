@@ -1,0 +1,25 @@
+@startuml 05-tenant-onboarding-workflow
+title ERP Management - Provisioning and Handover Workflow
+skinparam shadowing false
+start
+:Register customer and approved contract;
+:Create subscription, plan, limits, and entitlements;
+:Provision tenant and environment;
+:Activate contracted modules and features;
+:Invite initial School Administrator;
+:Import and validate agreed initial data;
+:Run security, isolation, API, backup, and performance checks;
+:Complete training and pre-go-live checklist;
+if (Mandatory readiness checks pass?) then (yes)
+  :Obtain customer acceptance;
+  :Record handover evidence and go-live date;
+  :Activate subscription and tenant service;
+  :Transfer school settings to Organization Management;
+  :Start SLA, monitoring, billing, and renewal tracking;
+  :Write immutable audit events;
+else (no)
+  :Record blocker, owner, and due date;
+  :Return delivery to remediation;
+endif
+stop
+@enduml

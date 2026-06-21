@@ -1,0 +1,25 @@
+@startuml 06-configuration-lifecycle
+title ERP Management - Subscription Lifecycle
+skinparam shadowing false
+[*] --> Quoted : create offer
+Quoted --> Contracted : sign contract
+Quoted --> Cancelled : reject or expire offer
+Contracted --> Provisioning : approve provisioning
+Provisioning --> ReadyForHandover : readiness checks pass
+ReadyForHandover --> Active : acceptance and go-live
+Active --> RenewalDue : renewal window opens
+RenewalDue --> Active : renew
+RenewalDue --> GracePeriod : unpaid or unsigned
+GracePeriod --> Active : resolve and renew
+GracePeriod --> Suspended : grace period expires
+Active --> Suspended : approved policy action
+Suspended --> Active : authorized reactivation
+Suspended --> Terminated : close service
+Contracted --> Cancelled : cancel before provisioning
+Terminated --> [*]
+Cancelled --> [*]
+note right of Active
+  Plan, limits, price, and effective dates are versioned.
+  Upgrade or downgrade never rewrites history.
+end note
+@enduml

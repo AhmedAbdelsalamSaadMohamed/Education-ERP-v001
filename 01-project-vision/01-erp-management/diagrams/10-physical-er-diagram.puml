@@ -1,0 +1,54 @@
+@startuml 10-physical-er-diagram
+title ERP Management - Physical Oracle ER Diagram
+hide methods
+hide stereotypes
+skinparam shadowing false
+skinparam linetype ortho
+
+entity ERP_CUSTOMERS as customers { * customer_id : NUMBER <<PK>>\n--\n* customer_code : VARCHAR2 <<UK>>\n* legal_name : VARCHAR2\n* commercial_status : VARCHAR2 }
+entity ERP_CUSTOMER_CONTACTS as contacts { * contact_id : NUMBER <<PK>>\n--\n* customer_id : NUMBER <<FK>>\n* contact_type : VARCHAR2 }
+entity ERP_CONTRACTS as contracts { * contract_id : NUMBER <<PK>>\n--\n* customer_id : NUMBER <<FK>>\n* contract_number : VARCHAR2 <<UK>>\n* contract_status : VARCHAR2 }
+entity ERP_SUBSCRIPTION_PLANS as plans { * plan_id : NUMBER <<PK>>\n--\n* plan_code : VARCHAR2 <<UK>> }
+entity ERP_MODULES as modules { * module_id : NUMBER <<PK>>\n--\n* module_code : VARCHAR2 <<UK>> }
+entity ERP_PLAN_MODULES as plan_modules { * plan_module_id : NUMBER <<PK>>\n--\n* plan_id : NUMBER <<FK>>\n* module_id : NUMBER <<FK>> }
+entity ERP_SUBSCRIPTIONS as subscriptions { * subscription_id : NUMBER <<PK>>\n--\n* contract_id : NUMBER <<FK>>\n* plan_id : NUMBER <<FK>>\n* subscription_status : VARCHAR2 }
+entity ERP_TENANTS as tenants { * tenant_id : NUMBER <<PK>>\n--\n* subscription_id : NUMBER <<FK,UK>>\n* tenant_code : VARCHAR2 <<UK>>\n* service_status : VARCHAR2 }
+entity ERP_ENTITLEMENTS as entitlements { * entitlement_id : NUMBER <<PK>>\n--\n* subscription_id : NUMBER <<FK>>\n* module_id : NUMBER <<FK>>\nlimit_qty : NUMBER }
+entity ERP_FEATURE_FLAGS as flags { * feature_flag_id : NUMBER <<PK>>\n--\n* entitlement_id : NUMBER <<FK>>\n* feature_code : VARCHAR2 }
+entity ERP_SUBSCRIPTION_INVOICES as invoices { * invoice_id : NUMBER <<PK>>\n--\n* subscription_id : NUMBER <<FK>>\n* invoice_number : VARCHAR2 <<UK>>\n* amount_due : NUMBER }
+entity ERP_PAYMENTS as payments { * payment_id : NUMBER <<PK>>\n--\n* invoice_id : NUMBER <<FK>>\n* payment_reference : VARCHAR2 <<UK>> }
+
+entity ERP_PROVISIONING_TASKS as tasks { * provisioning_task_id : NUMBER <<PK>>\n--\n* tenant_id : NUMBER <<FK>>\n* task_code : VARCHAR2 }
+entity ERP_DATA_MIGRATION_RUNS as migrations { * migration_run_id : NUMBER <<PK>>\n--\n* tenant_id : NUMBER <<FK>>\n* run_status : VARCHAR2 }
+entity ERP_READINESS_CHECK_TYPES as check_types { * check_type_id : NUMBER <<PK>>\n--\n* check_code : VARCHAR2 <<UK>>\n* is_mandatory : CHAR }
+entity ERP_READINESS_CHECKS as checks { * readiness_check_id : NUMBER <<PK>>\n--\n* tenant_id : NUMBER <<FK>>\n* check_type_id : NUMBER <<FK>>\n* check_status : VARCHAR2 }
+entity ERP_HANDOVER_RECORDS as handovers { * handover_id : NUMBER <<PK>>\n--\n* tenant_id : NUMBER <<FK,UK>>\n* go_live_at : TIMESTAMP }
+entity ERP_SUPPORT_CASES as support { * support_case_id : NUMBER <<PK>>\n--\n* tenant_id : NUMBER <<FK>>\n* case_number : VARCHAR2 <<UK>> }
+entity ERP_SCHEDULED_JOBS as jobs { * scheduled_job_id : NUMBER <<PK>>\n--\ntenant_id : NUMBER <<FK>>\n* job_code : VARCHAR2 }
+entity ERP_JOB_EXECUTIONS as executions { * job_execution_id : NUMBER <<PK>>\n--\n* scheduled_job_id : NUMBER <<FK>> }
+entity ERP_USAGE_METRICS as usage { * usage_metric_id : NUMBER <<PK>>\n--\n* tenant_id : NUMBER <<FK>>\n* metric_code : VARCHAR2 }
+entity ERP_AUDIT_EVENTS as audit { * audit_event_id : NUMBER <<PK>>\n--\ntenant_id : NUMBER <<FK>>\n* object_type : VARCHAR2\n* object_id : VARCHAR2 }}
+
+customers ||--o{ contacts}
+customers ||--o{ contracts}
+contracts ||--|{ subscriptions}
+plans ||--o{ plan_modules}
+modules ||--o{ plan_modules}
+plans ||--o{ subscriptions}
+subscriptions ||--o| tenants
+subscriptions ||--o{ entitlements}
+modules ||--o{ entitlements}
+entitlements ||--o{ flags}
+subscriptions ||--o{ invoices}
+invoices ||--o{ payments}
+tenants ||--o{ tasks}
+tenants ||--o{ migrations}
+tenants ||--o{ checks}
+check_types ||--o{ checks}
+tenants ||--o| handovers
+tenants ||--o{ support}
+tenants |o--o{ jobs}
+jobs ||--o{ executions}
+tenants ||--o{ usage}
+tenants |o--o{ audit}
+@enduml

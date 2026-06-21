@@ -1,0 +1,45 @@
+@startuml 01-system-context
+title ERP Management — System Context
+left to right direction
+skinparam shadowing false
+skinparam componentStyle rectangle
+
+actor "Platform Super\nAdministrator" as PlatformAdmin
+actor "Sales / Subscription\nManager" as Sales
+actor "Implementation\nConsultant" as Consultant
+actor "Platform Auditor" as Auditor
+actor "Support Operator" as Support
+
+rectangle "Education ERP" {
+  rectangle "ERP Management\nControl Plane" as ERP
+  rectangle "Identity and Access" as IAM
+  rectangle "Organization Management\nSchool-side administration" as OrgManagement
+  rectangle "Later Business Modules" as Modules
+}
+
+cloud "Identity Provider" as IdP
+cloud "Secret Manager" as Secrets
+cloud "Email / SMS / Push" as Messaging
+cloud "Monitoring Platform" as Monitoring
+cloud "Backup Platform" as Backup
+
+PlatformAdmin --> ERP : manage tenants, plans, entitlements
+Sales --> ERP : contracts, plans, renewals, payments
+Consultant --> ERP : provision, validate, hand over
+Auditor --> ERP : inspect provider audit history
+Support --> ERP : SLA, usage, jobs, health
+
+ERP --> IAM : invite initial school administrator
+ERP --> OrgManagement : tenant status and entitlements
+OrgManagement --> Modules : school-owned configuration
+ERP --> IdP : authenticate / resolve identity
+ERP --> Secrets : secret references
+ERP --> Messaging : notification templates and delivery
+ERP --> Monitoring : health and operational metrics
+ERP --> Backup : status and policy metadata
+
+note bottom of ERP
+  Provider-only control plane.
+  School users cannot access it.
+end note
+@enduml

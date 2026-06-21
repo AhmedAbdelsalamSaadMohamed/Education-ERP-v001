@@ -1,0 +1,31 @@
+@startuml 07-authorization-sequence
+title ERP Management - Protected Request Authorization
+skinparam shadowing false
+actor "Provider Operator" as User
+participant "Provider APEX" as Client
+participant "Identity Provider" as IdP
+participant ORDS
+participant "Authorization Service\n(PL/SQL)" as Authz
+database "Oracle Database" as DB
+participant "Audit Service" as Audit
+User -> Client : request subscription or tenant action
+Client -> IdP : authenticate
+IdP --> Client : access token
+Client -> ORDS : request + token + customer/tenant context
+ORDS -> IdP : validate token
+IdP --> ORDS : valid identity
+ORDS -> Authz : authorize(user, action, customer, tenant)
+Authz -> DB : load provider role, customer assignment, contract status
+DB --> Authz : effective authorization data
+alt provider role and customer scope match
+  Authz --> ORDS : allow
+  ORDS -> DB : call approved ERP service package
+  DB --> ORDS : result
+  ORDS -> Audit : record provider action and result
+  ORDS --> Client : success response
+else unauthorized, school user, or scope mismatch
+  Authz --> ORDS : deny
+  ORDS -> Audit : record denied attempt
+  ORDS --> Client : 403 + correlation ID
+end
+@enduml

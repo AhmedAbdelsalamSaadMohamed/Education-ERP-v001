@@ -1,0 +1,43 @@
+@startuml 01-organization-hierarchy
+title Organization Management - School-Owned Hierarchy
+top to bottom direction
+skinparam shadowing false
+actor "Organization Administrator" as OrgAdmin
+actor "Campus Administrator" as CampusAdmin
+class "Tenant Reference\n(read only)" as Tenant {
+  tenantId
+  serviceStatus
+}
+class "Organization Unit" as OrgUnit {
+  organizationUnitId
+  name
+  type
+}
+class "Branch / School" as Branch {
+  branchId
+  name
+  code
+}
+class Campus {
+  campusId
+  name
+  timeZone
+}
+class "School Setting" as Setting
+class "School Admin Assignment" as Assignment
+Tenant "1" *-- "1..*" OrgUnit
+OrgUnit "1" *-- "0..*" OrgUnit : parent / child
+OrgUnit "1" *-- "0..*" Branch
+Branch "1" *-- "1..*" Campus
+Tenant "1" *-- "0..*" Setting
+Tenant "1" *-- "0..*" Assignment
+Assignment "0..*" --> "0..1" OrgUnit : optional scope
+Assignment "0..*" --> "0..1" Campus : optional scope
+OrgAdmin --> OrgUnit : manage within entitlement
+OrgAdmin --> Setting : manage school settings
+CampusAdmin --> Campus : manage assigned campus
+note right of Tenant
+  Tenant identity and service status come
+  from ERP Management and are not editable here.
+end note
+@enduml

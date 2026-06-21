@@ -1,0 +1,35 @@
+@startuml 04-module-dependencies
+title Education ERP - Module Dependencies
+top to bottom direction
+skinparam shadowing false
+skinparam componentStyle rectangle
+component "01 ERP Management" as ERP #LightBlue
+component "02 Identity and Access" as Identity
+component "03 Organization Management" as OrgManagement
+component "04 Foundation and Master Data" as Foundation
+component "05 Admissions" as Admissions
+component "06 Student Information" as SIS
+component "07 Academics" as Academics
+component "08 Attendance" as Attendance
+component "09 Examinations" as Exams
+component "10 Student Finance" as Finance
+component "11 Communication" as Communication
+Identity --> ERP : tenant and initial administrator
+OrgManagement --> ERP : status, entitlement, limits
+OrgManagement --> Identity : school roles and scope
+Foundation --> OrgManagement : hierarchy and school settings
+Admissions --> Foundation
+Admissions --> Identity
+SIS --> Admissions
+Academics --> SIS
+Academics --> Foundation
+Attendance --> Academics
+Exams --> Academics
+Finance --> SIS
+Communication --> SIS
+Communication --> OrgManagement : school templates and integrations
+note right of ERP
+  Provider-only commercial, subscription,
+  provisioning, handover, and operations control.
+end note
+@enduml

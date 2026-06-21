@@ -1,0 +1,49 @@
+@startuml 09-conceptual-domain-model
+title ERP Management - Conceptual Domain Model
+hide methods
+hide stereotypes
+skinparam shadowing false
+class Tenant
+class Customer
+class CustomerContact
+class Contract
+class SubscriptionPlan
+class Subscription
+class SubscriptionInvoice
+class Payment
+class Module
+class Entitlement
+class FeatureFlag
+class ProvisioningTask
+class DataMigrationRun
+class ReadinessCheck
+class HandoverRecord
+class ScheduledJob
+class JobExecution
+class SupportCase
+class UsageMetric
+class AuditEvent
+Customer "1" *-- "0..*" CustomerContact
+Customer "1" *-- "0..*" Contract
+Contract "1" *-- "1..*" Subscription
+SubscriptionPlan "1" -- "0..*" Subscription
+Subscription "1" -- "1" Tenant : provisions
+Subscription "1" *-- "0..*" SubscriptionInvoice
+SubscriptionInvoice "1" *-- "0..*" Payment
+Subscription "1" *-- "1..*" Entitlement
+Module "1" -- "0..*" Entitlement
+Entitlement "1" *-- "0..*" FeatureFlag
+Tenant "1" *-- "0..*" ProvisioningTask
+Tenant "1" *-- "0..*" DataMigrationRun
+Tenant "1" *-- "0..*" ReadinessCheck
+Tenant "1" *-- "0..1" HandoverRecord
+Tenant "1" *-- "0..*" ScheduledJob
+ScheduledJob "1" *-- "0..*" JobExecution
+Tenant "1" *-- "0..*" SupportCase
+Tenant "1" *-- "0..*" UsageMetric
+Tenant "1" *-- "0..*" AuditEvent
+note bottom of Tenant
+  School hierarchy and editable settings are
+  intentionally outside this provider-side model.
+end note
+@enduml

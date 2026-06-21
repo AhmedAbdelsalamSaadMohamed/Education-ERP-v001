@@ -1,0 +1,42 @@
+@startuml 08-component-and-deployment
+title ERP Management - Components and Deployment
+skinparam shadowing false
+skinparam componentStyle rectangle
+node "User Devices" {
+  component "School Flutter Client" as Flutter
+  component "Provider Browser" as ProviderBrowser
+  component "School Browser" as SchoolBrowser
+}
+node "Application Tier" {
+  component "Provider ERP Management APEX" as ProviderAPEX
+  component "School Organization APEX" as SchoolAPEX
+  component "Oracle REST Data Services" as ORDS
+}
+node "Oracle Database" as Oracle {
+  component "ERP Management PL/SQL Services" as Services
+  component "Organization Management Services" as OrgServices
+  database "Provider Commercial and Operational Data" as Data
+  component "Authorization and Audit" as Security
+  component "Scheduler Jobs" as Scheduler
+}
+cloud "Identity Provider" as IdP
+cloud "Secret Manager" as Secrets
+cloud "Messaging Providers" as Messaging
+cloud "Monitoring / Backup" as Operations
+Flutter --> ORDS : school APIs only
+ProviderBrowser --> ProviderAPEX : provider HTTPS
+SchoolBrowser --> SchoolAPEX : school HTTPS
+ProviderAPEX --> Services : provider package calls
+SchoolAPEX --> OrgServices : school package calls
+ORDS --> Services : REST handlers
+ORDS --> OrgServices : school REST handlers
+ORDS --> IdP : token validation
+Services --> Data
+OrgServices --> Services : read tenant status/entitlements
+Services --> Security
+Services --> Scheduler
+Services --> Secrets : resolve secret reference
+Services --> Messaging : provider notifications
+Security --> Operations : audit/metrics
+Oracle --> Operations : health and backup status
+@enduml
